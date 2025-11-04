@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px #ccc;
+            box-sizing: border-box;
+        }
+        input, button {
+            margin: 5px 0;
+            padding: 8px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        table {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ccc;
+        }
+        .remove-btn {
+            background-color: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Invoice Form</h2>
+        <label>Client Name:</label>
+        <input type="text" id="clientName">
+        
+        <label>Address:</label>
+        <input type="text" id="address">
+        
+        <label>Email:</label>
+        <input type="email" id="email">
+        
+        <label>Phone Number:</label>
+        <input type="text" id="phone">
+        
+        <h3>Products</h3>
+        <table id="productTable">
+            <tr>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Action</th>
+            </tr>
+        </table>
+        <button onclick="addProduct()">Add Product</button>
+        <button onclick="submitData()">Submit</button>
+    </div>
+
+    <script>
+        function addProduct() {
+            let table = document.getElementById("productTable");
+            let row = table.insertRow();
+            row.innerHTML = `
+                <td><input type="text" class="description"></td>
+                <td><input type="number" class="price"></td>
+                <td><input type="number" class="quantity"></td>
+                <td><button class="remove-btn" onclick="removeProduct(this)">X</button></td>
+            `;
+        }
+
+        function removeProduct(button) {
+            let row = button.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+
+        function submitData() {
+            let clientData = {
+                name: document.getElementById("clientName").value,
+                address: document.getElementById("address").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                products: []
+            };
+
+            document.querySelectorAll("#productTable tr").forEach((row, index) => {
+                if (index !== 0) { // Skip header row
+                    let product = {
+                        description: row.cells[0].querySelector("input").value,
+                        price: row.cells[1].querySelector("input").value,
+                        quantity: row.cells[2].querySelector("input").value
+                    };
+                    clientData.products.push(product);
+                }
+            });
+
+            fetch("/data", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(clientData)
+            }).then(response => response.json())
+              .then(data => {
+                  console.log("Success:", data);
+                  window.location.href = "view.html";
+              })
+              .catch(error => console.error("Error:", error));
+        }
+    </script>
+</body>
+</html>

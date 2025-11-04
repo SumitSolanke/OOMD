@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Design by foolishdeveloper.com -->
+    <title>Point Of Sale -Login</title>
+ 
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+    <!--Stylesheet-->
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            const userId = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const formData = new URLSearchParams();
+            formData.append("userId", userId);
+            formData.append("password", password);
+
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData
+            });
+
+            if (response.status === 200) {
+                const redirectUrl = await response.text();
+                window.location.href = redirectUrl;
+            } else {
+                const errorMsg = await response.text();
+                document.getElementById("error").textContent = errorMsg;
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="background">
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    <form onsubmit="handleLogin(event)">
+        <h3>Login Here</h3>
+
+        <label for="username">Username</label>
+        <input type="text" placeholder="Email or Phone" id="username">
+
+        <label for="password">Password</label>
+        <input type="password" placeholder="Password" id="password">
+
+        <button id="loginBtn">Log In</button>
+        <h2 id="error" style="color: red;"></h2>
+        <div class="social">
+          <div class="go" id="googleLogin"><i class="fab fa-google"></i> Google</div>
+          <div class="fb" id="facebookLogin"><i class="fab fa-facebook"></i> Facebook</div>
+      </div>
+      <p style="margin-top: 15px; font-size: 14px;">Don't have an account? <a href="signup.html" style="color: #fff;">Sign Up</a></p>
+    </form>
+    
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+    <!-- <script src="dashboard.js"></script> -->
+</body>
+</html>
